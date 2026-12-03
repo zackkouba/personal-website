@@ -8,6 +8,7 @@ import { BentoGrid } from '@/components/bento/BentoGrid'
 import { BentoTile } from '@/components/bento/BentoTile'
 import { ExternalLinks } from '@/components/ExternalLinks'
 import { PageMeta } from '@/components/PageMeta'
+import { Toaster } from '@/components/Toaster'
 import { profile } from '@/content/profile'
 import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/cn'
@@ -241,6 +242,7 @@ export default function Contact() {
           </p>
         </BentoTile>
       </BentoGrid>
+      <Toaster />
     </div>
   )
 }

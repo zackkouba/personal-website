@@ -57,14 +57,14 @@ export function ProjectCard({
         />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-6">
-        <h3 id={`project-${project.slug}`} className="type-h3">
+        <h2 id={`project-${project.slug}`} className="type-h3">
           <Link
             to={`/projects/${project.slug}`}
             className="transition-colors hover:text-accent"
           >
             {project.title}
           </Link>
-        </h3>
+        </h2>
         <p className="leading-relaxed text-ink/80">{project.summary}</p>
         <ul className="mt-auto flex flex-wrap gap-1.5 pt-2" aria-label="Stack">
           <li className="rounded-chip border border-secondary/30 px-2.5 py-1 text-xs font-medium text-secondary">

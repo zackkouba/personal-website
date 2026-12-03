@@ -40,6 +40,8 @@ export default function About() {
           <img
             src="/placeholders/headshot.svg"
             alt="Zack Kouba"
+            width={800}
+            height={1000}
             className="h-80 w-full object-cover object-top md:absolute md:inset-0 md:h-full"
           />
         </BentoTile>

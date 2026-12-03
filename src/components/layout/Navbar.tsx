@@ -1,15 +1,53 @@
-import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { cn } from '@/lib/cn'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { cn } from '@/lib/cn'
 import { MobileMenu } from './MobileMenu'
 import { NAV_ITEMS } from './navItems'
+
+type Indicator = { left: number; width: number } | null
+
+/** Slides a single bar under the active tab; no animation library needed. */
+function useActiveIndicator(pathname: string) {
+  const listRef = useRef<HTMLUListElement>(null)
+  const [indicator, setIndicator] = useState<Indicator>(null)
+  const [animate, setAnimate] = useState(false)
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const active = listRef.current?.querySelector<HTMLElement>(
+        '[aria-current="page"]',
+      )
+      setIndicator(
+        active ? { left: active.offsetLeft, width: active.offsetWidth } : null,
+      )
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => {
+      window.removeEventListener('resize', measure)
+    }
+  }, [pathname])
+
+  // Enable the slide only after the first placement, so the bar doesn't fly in on load.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setAnimate(true)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return { listRef, indicator, animate }
+}
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const reduceMotion = usePrefersReducedMotion()
+  const { pathname } = useLocation()
+  const { listRef, indicator, animate } = useActiveIndicator(pathname)
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,38 +76,37 @@ export function Navbar() {
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1">
+          <ul ref={listRef} className="relative flex items-center gap-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
                     cn(
-                      'relative inline-flex h-10 items-center px-4 text-[0.95rem] font-medium transition-colors',
+                      'inline-flex h-10 items-center px-4 text-[0.95rem] font-medium transition-colors',
                       isActive ? 'text-ink' : 'text-secondary hover:text-ink',
                     )
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      {item.label}
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-indicator"
-                          aria-hidden="true"
-                          className="absolute inset-x-4 -bottom-[13px] h-0.5 rounded-full bg-accent"
-                          transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : { type: 'spring', stiffness: 500, damping: 40 }
-                          }
-                        />
-                      )}
-                    </>
-                  )}
+                  {item.label}
                 </NavLink>
               </li>
             ))}
+            {indicator && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute -bottom-[13px] left-0 h-0.5 rounded-full bg-accent',
+                  animate &&
+                    !reduceMotion &&
+                    'transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                )}
+                style={{
+                  width: indicator.width - 32,
+                  transform: `translateX(${indicator.left + 16}px)`,
+                }}
+              />
+            )}
           </ul>
         </nav>
 

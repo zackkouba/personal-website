@@ -1,9 +1,9 @@
-import { LayoutGroup, motion, MotionConfig } from 'motion/react'
+import { startTransition, ViewTransition } from 'react'
 import { useSearchParams } from 'react-router'
 import { PageMeta } from '@/components/PageMeta'
 import { ProjectCard } from '@/components/ProjectCard'
 import { projects } from '@/content/projects'
-import { PROJECT_CATEGORIES, type ProjectCategory } from '@/content/schema'
+import { PROJECT_CATEGORIES, type ProjectCategory } from '@/content/categories'
 import { cn } from '@/lib/cn'
 
 const FILTERS: { label: string; value: ProjectCategory | null }[] = [
@@ -26,7 +26,9 @@ export default function Projects() {
     : projects
 
   const choose = (value: ProjectCategory | null) => {
-    setParams(value ? { category: value } : {}, { replace: true })
+    startTransition(() => {
+      setParams(value ? { category: value } : {}, { replace: true })
+    })
   }
 
   return (
@@ -70,31 +72,26 @@ export default function Projects() {
         })}
       </div>
 
-      <MotionConfig reducedMotion="user">
-        <LayoutGroup>
-          <div className="mt-6 grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12 lg:gap-6">
-            {visible.map((project) => (
-              <motion.div
-                key={project.slug}
-                layout
-                transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-                className={cn(
-                  'flex',
-                  project.featured
-                    ? 'md:col-span-6 lg:col-span-8'
-                    : 'md:col-span-3 lg:col-span-4',
-                )}
-              >
-                <ProjectCard
-                  project={project}
-                  size={project.featured ? 'feature' : 'compact'}
-                  className="w-full"
-                />
-              </motion.div>
-            ))}
-          </div>
-        </LayoutGroup>
-      </MotionConfig>
+      <div className="mt-6 grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12 lg:gap-6">
+        {visible.map((project) => (
+          <ViewTransition key={project.slug} name={`project-${project.slug}`}>
+            <div
+              className={cn(
+                'flex',
+                project.featured
+                  ? 'md:col-span-6 lg:col-span-8'
+                  : 'md:col-span-3 lg:col-span-4',
+              )}
+            >
+              <ProjectCard
+                project={project}
+                size={project.featured ? 'feature' : 'compact'}
+                className="w-full"
+              />
+            </div>
+          </ViewTransition>
+        ))}
+      </div>
       {visible.length === 0 && (
         <p className="mt-6 type-body text-ink/80">
           Nothing in this category yet. Choose All to see every project.

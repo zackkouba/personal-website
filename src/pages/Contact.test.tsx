@@ -2,7 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { forwardRef, useEffect, useImperativeHandle } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { renderAt } from '@/test/render'
+import { renderRoute } from '@/test/render'
 
 const { sendContact, resetTurnstile } = vi.hoisted(() => ({
   sendContact: vi.fn(),
@@ -46,7 +46,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
 
 test('empty submit shows each field error tied to its input', async () => {
   const user = userEvent.setup()
-  renderAt('/contact')
+  await renderRoute('/contact')
   await user.click(screen.getByRole('button', { name: 'Send message' }))
 
   for (const [label, message] of [
@@ -64,7 +64,7 @@ test('empty submit shows each field error tied to its input', async () => {
 test('a successful send shows a toast and clears the form', async () => {
   sendContact.mockResolvedValue({ ok: true })
   const user = userEvent.setup()
-  renderAt('/contact')
+  await renderRoute('/contact')
   await fillValid(user)
   await user.click(screen.getByRole('button', { name: 'Send message' }))
 
@@ -88,7 +88,7 @@ test('while sending, the button is disabled and only one request goes out', asyn
     }),
   )
   const user = userEvent.setup()
-  renderAt('/contact')
+  await renderRoute('/contact')
   await fillValid(user)
   const button = screen.getByRole('button', { name: 'Send message' })
   await user.click(button)
@@ -105,7 +105,7 @@ test('while sending, the button is disabled and only one request goes out', asyn
 test('a rate-limited send explains what to do', async () => {
   sendContact.mockResolvedValue({ ok: false, reason: 'rate_limited' })
   const user = userEvent.setup()
-  renderAt('/contact')
+  await renderRoute('/contact')
   await fillValid(user)
   await user.click(screen.getByRole('button', { name: 'Send message' }))
   expect(
@@ -118,7 +118,7 @@ test('a rate-limited send explains what to do', async () => {
 test('a network failure explains what to do and resets the bot check', async () => {
   sendContact.mockResolvedValue({ ok: false, reason: 'network' })
   const user = userEvent.setup()
-  renderAt('/contact')
+  await renderRoute('/contact')
   await fillValid(user)
   await user.click(screen.getByRole('button', { name: 'Send message' }))
   expect(
@@ -131,8 +131,8 @@ test('a network failure explains what to do and resets the bot check', async () 
   })
 })
 
-test('the honeypot is hidden from people and assistive tech', () => {
-  renderAt('/contact')
+test('the honeypot is hidden from people and assistive tech', async () => {
+  await renderRoute('/contact')
   const honeypot = document.querySelector<HTMLInputElement>(
     'input[name="website"]',
   )!
@@ -141,8 +141,8 @@ test('the honeypot is hidden from people and assistive tech', () => {
   expect(honeypot.closest('[aria-hidden="true"]')).not.toBeNull()
 })
 
-test('shows direct contact details beside the form', () => {
-  renderAt('/contact')
+test('shows direct contact details beside the form', async () => {
+  await renderRoute('/contact')
   expect(screen.getByRole('link', { name: 'GitHub' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument()
 })

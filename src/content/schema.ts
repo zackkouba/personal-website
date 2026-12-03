@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { PROJECT_CATEGORIES } from './categories'
 
-export const PROJECT_CATEGORIES = ['web', 'app', 'api', 'other'] as const
+export { PROJECT_CATEGORIES, type ProjectCategory } from './categories'
 
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
 
@@ -71,7 +72,6 @@ export const CertificationSchema = z.object({
   url: z.url().optional(),
 })
 
-export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number]
 export type Project = z.infer<typeof ProjectSchema>
 export type Role = z.infer<typeof RoleSchema>
 export type Profile = z.infer<typeof ProfileSchema>
