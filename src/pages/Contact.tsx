@@ -3,13 +3,18 @@ import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
-import { contactSchema, sendContact, type ContactInput } from '@/api/contact'
+import {
+  contactFormSchema,
+  sendContact,
+  type ContactInput,
+} from '@/api/contact'
 import { BentoGrid } from '@/components/bento/BentoGrid'
 import { BentoTile } from '@/components/bento/BentoTile'
 import { ExternalLinks } from '@/components/ExternalLinks'
 import { PageMeta } from '@/components/PageMeta'
 import { Toaster } from '@/components/Toaster'
 import { profile } from '@/content/profile'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/cn'
 
@@ -67,6 +72,9 @@ export default function Contact() {
   const { theme } = useTheme()
   const turnstile = useRef<TurnstileInstance>(undefined)
   const [failure, setFailure] = useState<string | null>(null)
+  const [botCheckFailed, setBotCheckFailed] = useState(false)
+  // Turnstile's flexible widget needs 300px; below that the compact one fits.
+  const narrow = useMediaQuery('(max-width: 359px)')
   const {
     register,
     handleSubmit,
@@ -74,7 +82,7 @@ export default function Contact() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(contactFormSchema),
     defaultValues: EMPTY,
   })
 
@@ -85,12 +93,25 @@ export default function Contact() {
     [setValue],
   )
 
+  const onBotCheckError = useCallback(() => {
+    setBotCheckFailed(true)
+  }, [])
+
+  const succeed = () => {
+    toast.success('Message sent')
+    reset(EMPTY)
+  }
+
   const onSubmit = async (values: ContactInput) => {
     setFailure(null)
+    if (values.website) {
+      // Honeypot filled: act normal so the bot learns nothing, send nothing.
+      succeed()
+      return
+    }
     const result = await sendContact(values)
     if (result.ok) {
-      toast.success('Message sent')
-      reset(EMPTY)
+      succeed()
     } else {
       setFailure(FAILURE_COPY[result.reason])
       setValue('turnstileToken', '')
@@ -194,16 +215,30 @@ export default function Contact() {
               <Turnstile
                 ref={turnstile}
                 siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
-                options={{ theme, size: 'flexible' }}
+                options={{ theme, size: narrow ? 'compact' : 'flexible' }}
                 onSuccess={onToken}
+                onError={onBotCheckError}
                 onExpire={() => {
                   setValue('turnstileToken', '')
                 }}
               />
-              {errors.turnstileToken && (
-                <p className="text-sm font-medium text-[#B3261E] dark:text-[#F2B8B5]">
-                  {errors.turnstileToken.message}
+              {botCheckFailed ? (
+                <p
+                  role="alert"
+                  className="text-sm font-medium text-[#B3261E] dark:text-[#F2B8B5]"
+                >
+                  The bot check couldn&apos;t load, so the form can&apos;t send.
+                  Email me at {profile.email} instead.
                 </p>
+              ) : (
+                errors.turnstileToken && (
+                  <p
+                    role="alert"
+                    className="text-sm font-medium text-[#B3261E] dark:text-[#F2B8B5]"
+                  >
+                    {errors.turnstileToken.message}
+                  </p>
+                )
               )}
             </div>
 

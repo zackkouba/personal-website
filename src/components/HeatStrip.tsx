@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import {
   intensityLevel,
   toWeekColumns,
@@ -6,6 +13,7 @@ import {
   type ContributionsFile,
 } from '@/lib/contributions'
 import { cn } from '@/lib/cn'
+import { placeTooltip } from '@/lib/placeTooltip'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 const LEVEL_CLASS = [
@@ -60,7 +68,36 @@ export function HeatStrip({ data }: { data: ContributionsFile }) {
   const [focus, setFocus] = useState<Position>(last)
   const [active, setActive] = useState<Position | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useRef<HTMLDivElement>(null)
   const cellRefs = useRef(new Map<string, HTMLDivElement>())
+  const [tooltipPos, setTooltipPos] = useState<ReturnType<
+    typeof placeTooltip
+  > | null>(null)
+
+  // Measure before paint so the tooltip never flashes in the wrong place.
+  useLayoutEffect(() => {
+    if (!active) return
+    const place = () => {
+      const cell = cellRefs.current.get(`${active.col}:${active.row}`)
+      const container = containerRef.current
+      const tooltip = tooltipRef.current
+      if (!cell || !container || !tooltip) return
+      setTooltipPos(
+        placeTooltip(
+          cell.getBoundingClientRect(),
+          container.getBoundingClientRect(),
+          tooltip.offsetWidth,
+        ),
+      )
+    }
+    place()
+    const scroller = scrollRef.current
+    scroller?.addEventListener('scroll', place, { passive: true })
+    return () => {
+      scroller?.removeEventListener('scroll', place)
+    }
+  }, [active])
 
   // Open on the most recent weeks when the strip is narrower than its content.
   useEffect(() => {
@@ -107,7 +144,7 @@ export function HeatStrip({ data }: { data: ContributionsFile }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={containerRef} className="relative flex flex-col gap-4">
       <div
         ref={scrollRef}
         className="relative -mx-1 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 [--heat-min:11px]"
@@ -190,21 +227,27 @@ export function HeatStrip({ data }: { data: ContributionsFile }) {
               </div>
             ))}
           </div>
-
-          {activeDay && active && (
-            <div
-              role="tooltip"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-chip bg-ink px-3 py-1.5 text-xs font-medium whitespace-nowrap text-bg"
-              style={{
-                left: `${((active.col + 0.5) / columns.length) * 100}%`,
-                top: `calc(1.5rem + ${active.row / 7} * (100% - 1.5rem) - 6px)`,
-              }}
-            >
-              {cellLabel(activeDay)}
-            </div>
-          )}
         </div>
       </div>
+
+      {activeDay && (
+        <div
+          ref={tooltipRef}
+          role="tooltip"
+          className={cn(
+            'pointer-events-none absolute top-0 left-0 z-10 rounded-chip bg-ink px-3 py-1.5 text-xs font-medium whitespace-nowrap text-bg',
+            !tooltipPos && 'invisible',
+            tooltipPos && !tooltipPos.below && '-translate-y-full',
+          )}
+          style={
+            tooltipPos
+              ? { left: tooltipPos.left, top: tooltipPos.top }
+              : undefined
+          }
+        >
+          {cellLabel(activeDay)}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="type-stat text-ink">

@@ -17,6 +17,12 @@ export const contactSchema = z.object({
 
 export type ContactInput = z.infer<typeof contactSchema>
 
+/**
+ * The form accepts any honeypot value so a bot (or an over-eager autofill) is
+ * never stuck on an error it can't see; onSubmit drops those submissions.
+ */
+export const contactFormSchema = contactSchema.extend({ website: z.string() })
+
 export type ContactResult =
   { ok: true } | { ok: false; reason: 'rate_limited' | 'invalid' | 'network' }
 

@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import type { ContributionsFile } from '@/lib/contributions'
+import { placeTooltip } from '@/lib/placeTooltip'
 import { HeatStrip } from './HeatStrip'
 
 // Monday 2026-11-16 through Wednesday 2026-12-02: 2 full weeks + 3 days.
@@ -134,4 +135,49 @@ test('the fill animation is skipped when reduced motion is requested', () => {
 test('animates the fill by default', () => {
   render(<HeatStrip data={data} />)
   expect(screen.getAllByRole('gridcell')[0]).toHaveClass('heat-fill')
+})
+
+test('the tooltip renders outside the scrolling strip so it is never clipped', async () => {
+  const user = userEvent.setup()
+  render(<HeatStrip data={data} />)
+  await user.tab()
+  let el: HTMLElement | null = screen.getByRole('tooltip')
+  while ((el = el.parentElement)) {
+    expect(el.className).not.toContain('overflow-x-auto')
+  }
+})
+
+describe('placeTooltip', () => {
+  const container = { left: 0, top: 0, width: 400 }
+  test('centres above the cell', () => {
+    expect(
+      placeTooltip(
+        { left: 195, top: 100, width: 10, height: 10 },
+        container,
+        100,
+      ),
+    ).toEqual({ left: 150, top: 94, below: false })
+  })
+  test('clamps to the left and right edges', () => {
+    expect(
+      placeTooltip({ left: 0, top: 100, width: 10, height: 10 }, container, 100)
+        .left,
+    ).toBe(0)
+    expect(
+      placeTooltip(
+        { left: 390, top: 100, width: 10, height: 10 },
+        container,
+        100,
+      ).left,
+    ).toBe(300)
+  })
+  test('flips below cells near the top', () => {
+    expect(
+      placeTooltip(
+        { left: 195, top: 20, width: 10, height: 10 },
+        container,
+        100,
+      ),
+    ).toEqual({ left: 150, top: 36, below: true })
+  })
 })

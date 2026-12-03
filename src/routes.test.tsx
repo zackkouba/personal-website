@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { projects } from '@/content/projects'
 import { renderAt, renderRoute } from '@/test/render'
@@ -73,3 +73,19 @@ test.each(['/', '/about'])(
     expect(headshot).toHaveAttribute('height')
   },
 )
+
+test('navigating to another page starts at the top', async () => {
+  const scrollTo = vi
+    .spyOn(window, 'scrollTo')
+    .mockImplementation(() => undefined)
+  const user = (await import('@testing-library/user-event')).default.setup()
+  await renderRoute('/about')
+  scrollTo.mockClear()
+  await user.click(
+    within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', {
+      name: 'Experience',
+    }),
+  )
+  expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  scrollTo.mockRestore()
+})

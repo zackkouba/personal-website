@@ -55,6 +55,7 @@ export async function fetchContributions(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ query: QUERY, variables: { login: user } }),
+      signal: AbortSignal.timeout(15_000),
     })
     if (!response.ok) return null
     const json = (await response.json()) as GraphQLResponse
@@ -79,7 +80,10 @@ export async function fetchContributions(
 
 async function main() {
   const user = process.env.GITHUB_CONTRIB_USER ?? 'zackkouba'
-  const token = process.env.GH_CONTRIB_TOKEN ?? process.env.GITHUB_TOKEN
+  // An unset Actions secret arrives as '', so take the first non-empty token.
+  const token = [process.env.GH_CONTRIB_TOKEN, process.env.GITHUB_TOKEN].find(
+    Boolean,
+  )
   const outPath = fileURLToPath(
     new URL('../src/data/contributions.json', import.meta.url),
   )
@@ -93,6 +97,11 @@ async function main() {
     console.log(
       `contributions: wrote ${result.days.length} days (${result.total} total)`,
     )
+  } else if (process.env.STRICT_CONTRIBUTIONS === '1') {
+    console.error(
+      `error: refusing to deploy sample contributions (${token ? 'GitHub request failed' : 'no GITHUB_TOKEN set'})`,
+    )
+    process.exitCode = 1
   } else {
     copyFileSync(samplePath, outPath)
     console.warn(
