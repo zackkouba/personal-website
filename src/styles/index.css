@@ -23,3 +23,40 @@
     color: var(--on-accent);
   }
 }
+
+/* Sheet (mobile menu): motion answers the user's tap. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-overlay[data-state='open'] {
+    animation: sheet-fade-in 200ms ease-out;
+  }
+  .sheet-overlay[data-state='closed'] {
+    animation: sheet-fade-out 150ms ease-in;
+  }
+  .sheet-content[data-state='open'] {
+    animation: sheet-slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet-content[data-state='closed'] {
+    animation: sheet-slide-out 180ms ease-in;
+  }
+}
+
+@keyframes sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes sheet-slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
