@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { Toaster } from '@/components/Toaster'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 
@@ -16,6 +17,7 @@ export function RootLayout() {
         <Outlet />
       </main>
       <Footer />
+      <Toaster />
     </div>
   )
 }

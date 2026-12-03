@@ -42,6 +42,11 @@ export default tseslint.config(
     },
   },
   {
+    // Ambient declarations merge into Vite's interfaces, so they must stay interfaces.
+    files: ['**/*.d.ts'],
+    rules: { '@typescript-eslint/consistent-type-definitions': 'off' },
+  },
+  {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
