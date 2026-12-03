@@ -1,14 +1,15 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { cn } from '@/lib/cn'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { MobileMenu } from './MobileMenu'
 import { NAV_ITEMS } from './navItems'
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = usePrefersReducedMotion()
 
   useEffect(() => {
     const onScroll = () => {

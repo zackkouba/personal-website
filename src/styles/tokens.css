@@ -39,3 +39,29 @@
 
   --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Heat strip: sequential Frozen Blue ramp, monotonic in OKLCH lightness
+   (~0.135 per step). Dark mode is its own ramp, anchored on #4FB3C9. */
+:root {
+  --heat-0: #f1f2ee;
+  --heat-1: #a5dbec;
+  --heat-2: #74b0c2;
+  --heat-3: #43879a;
+  --heat-4: #005f73;
+}
+
+.dark {
+  --heat-0: #23282b;
+  --heat-1: #17505c;
+  --heat-2: #296f7f;
+  --heat-3: #3c90a3;
+  --heat-4: #4fb3c9;
+}
+
+@theme inline {
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+}

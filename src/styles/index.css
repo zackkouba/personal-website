@@ -60,3 +60,15 @@
     transform: translateX(100%);
   }
 }
+
+/* Heat strip: the page's one orchestrated moment (spec §2.5). Columns fill left
+   to right; the per-column delay is set inline. Skipped under reduced motion. */
+.heat-fill {
+  animation: heat-fill 360ms ease-out both;
+}
+@keyframes heat-fill {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
