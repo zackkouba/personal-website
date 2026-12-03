@@ -103,16 +103,21 @@ export function HeatStrip({ data }: { data: ContributionsFile }) {
 
   const activeDay = active ? dayAt(active) : null
   const gridTemplate = {
-    gridTemplateColumns: `repeat(${columns.length}, var(--heat-cell))`,
+    gridTemplateColumns: `repeat(${columns.length}, minmax(var(--heat-min), 1fr))`,
   }
 
   return (
     <div className="flex flex-col gap-4">
       <div
         ref={scrollRef}
-        className="relative -mx-1 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 [--heat-cell:clamp(10px,1.1vw,14px)]"
+        className="relative -mx-1 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 [--heat-min:11px]"
       >
-        <div className="relative w-max">
+        <div
+          className="relative w-full"
+          style={{
+            minWidth: `calc(${columns.length} * (var(--heat-min) + 3px))`,
+          }}
+        >
           <div
             aria-hidden="true"
             className="mb-1.5 grid gap-[3px] text-xs text-secondary"
@@ -168,7 +173,7 @@ export function HeatStrip({ data }: { data: ContributionsFile }) {
                         setActive({ col, row })
                       }}
                       className={cn(
-                        'size-(--heat-cell) rounded-[3px] focus-visible:outline-offset-1',
+                        'aspect-square w-full rounded-[3px] focus-visible:outline-offset-1',
                         LEVEL_CLASS[intensityLevel(day.count, max)],
                         !reduceMotion && 'heat-fill',
                       )}
@@ -191,8 +196,8 @@ export function HeatStrip({ data }: { data: ContributionsFile }) {
               role="tooltip"
               className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-chip bg-ink px-3 py-1.5 text-xs font-medium whitespace-nowrap text-bg"
               style={{
-                left: `calc(${active.col} * (var(--heat-cell) + 3px) + var(--heat-cell) / 2)`,
-                top: `calc(1.5rem + ${active.row} * (var(--heat-cell) + 3px) - 6px)`,
+                left: `${((active.col + 0.5) / columns.length) * 100}%`,
+                top: `calc(1.5rem + ${active.row / 7} * (100% - 1.5rem) - 6px)`,
               }}
             >
               {cellLabel(activeDay)}
