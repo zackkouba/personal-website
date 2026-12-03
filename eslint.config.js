@@ -45,6 +45,7 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       'react-refresh/only-export-components': 'off',
+      '@typescript-eslint/no-confusing-void-expression': 'off',
     },
   },
 )

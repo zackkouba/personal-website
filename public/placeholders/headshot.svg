@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder headshot">
+  <rect width="800" height="1000" fill="#E2E4DF"/>
+  <circle cx="400" cy="400" r="160" fill="#C9CCC6"/>
+  <path d="M140 1000c0-170 116-300 260-300s260 130 260 300z" fill="#C9CCC6"/>
+  <text x="400" y="960" text-anchor="middle" font-family="sans-serif" font-size="30" fill="#75787B">Replace with headshot</text>
+</svg>
