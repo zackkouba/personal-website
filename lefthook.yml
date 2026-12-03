@@ -1,0 +1,12 @@
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '*.{ts,tsx,js,json,css,md,html,yml}'
+      run: npx prettier --check {staged_files}
+    lint:
+      glob: '*.{ts,tsx}'
+      run: npx eslint {staged_files}
+    typecheck:
+      glob: '*.{ts,tsx}'
+      run: npm run typecheck

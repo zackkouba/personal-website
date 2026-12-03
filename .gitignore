@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Project
+src/data/contributions.json
+.firebase/
+coverage/
+.env*.local
+.superpowers/

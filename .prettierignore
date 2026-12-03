@@ -1,0 +1,7 @@
+dist
+coverage
+node_modules
+.superpowers
+package-lock.json
+src/data/contributions.json
+docs/superpowers
