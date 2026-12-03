@@ -1,0 +1,39 @@
+/* Mona Sans, variable in weight (200–900) and width (75–125%). Spec §2.3. */
+@import '@fontsource-variable/mona-sans/standard.css';
+
+@utility type-display {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-feature-settings: 'ss01';
+}
+
+@utility type-h2 {
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+@utility type-h3 {
+  font-stretch: 100%;
+  font-weight: 650;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+@utility type-body {
+  font-stretch: 100%;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+
+@utility type-stat {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

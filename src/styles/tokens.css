@@ -1,0 +1,41 @@
+/* Design tokens — spec §2.2. Light is the default; .dark swaps values. */
+:root {
+  --bg: #fefffa;
+  --surface: #ffffff;
+  --surface-muted: #f1f2ee;
+  --secondary: #75787b;
+  --ink: #1c2023;
+  --accent: #005f73;
+  --accent-fill: #005f73;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #121517;
+  --surface: #1b1f22;
+  --surface-muted: #23282b;
+  --secondary: #8e9194;
+  --ink: #f3f4ef;
+  --accent: #4fb3c9;
+  --accent-fill: #4fb3c9;
+  --on-accent: #121517;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-secondary: var(--secondary);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+
+  --radius-hero: 28px;
+  --radius-tile: 20px;
+  --radius-chip: 10px;
+
+  --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+}
