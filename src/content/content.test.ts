@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { certifications, education } from './experience'
 import { profile } from './profile'
-import { projects } from './projects'
+import { listedProjects, projects } from './projects'
 import { roles } from './experience'
 import {
   CertificationSchema,
@@ -53,13 +53,15 @@ test('project slugs are unique', () => {
   expect(new Set(slugs).size).toBe(slugs.length)
 })
 
-test('exactly two projects are featured', () => {
-  expect(projects.filter((project) => project.featured)).toHaveLength(2)
+test('exactly two listed projects are featured', () => {
+  expect(listedProjects.filter((project) => project.featured)).toHaveLength(2)
 })
 
 test('every category has at least one project', () => {
   for (const category of PROJECT_CATEGORIES) {
-    expect(projects.some((project) => project.category === category)).toBe(true)
+    expect(
+      listedProjects.some((project) => project.category === category),
+    ).toBe(true)
   }
 })
 
@@ -76,4 +78,24 @@ test('skill groups appear in the fixed order', () => {
     'Cloud',
     'Tools',
   ])
+})
+
+test('the schema rejects a project that is both hidden and featured', () => {
+  const base = projects[0]!
+  expect(
+    ProjectSchema.safeParse({ ...base, hidden: true, featured: true }).success,
+  ).toBe(false)
+  expect(
+    ProjectSchema.safeParse({ ...base, hidden: true, featured: false }).success,
+  ).toBe(true)
+})
+
+test('a project needs at least one screenshot if it lists any', () => {
+  const base = projects[0]!
+  expect(
+    ProjectSchema.safeParse({
+      ...base,
+      detail: { ...base.detail, screenshots: [] },
+    }).success,
+  ).toBe(false)
 })

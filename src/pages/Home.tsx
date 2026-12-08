@@ -7,7 +7,7 @@ import { PageMeta } from '@/components/PageMeta'
 import { ProjectCard } from '@/components/ProjectCard'
 import { roles } from '@/content/experience'
 import { profile } from '@/content/profile'
-import { projects } from '@/content/projects'
+import { listedProjects } from '@/content/projects'
 import { skillGroups } from '@/content/skills'
 import { loadContributions } from '@/lib/contributions'
 import { formatRange } from '@/lib/dates'
@@ -15,7 +15,7 @@ import { formatRange } from '@/lib/dates'
 const contributions = loadContributions()
 
 export default function Home() {
-  const [firstFeature, secondFeature] = projects.filter((p) => p.featured)
+  const [firstFeature, secondFeature] = listedProjects.filter((p) => p.featured)
   const latestRole = roles[0]
   const stack = skillGroups.flatMap((group) => group.items).slice(0, 9)
 
