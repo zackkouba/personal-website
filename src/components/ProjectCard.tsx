@@ -1,14 +1,9 @@
 import { Link } from 'react-router'
 import { BentoTile } from '@/components/bento/BentoTile'
+import { CATEGORY_LABEL } from '@/content/categories'
 import type { Project } from '@/content/schema'
 import { cn } from '@/lib/cn'
-
-const CATEGORY_LABEL: Record<Project['category'], string> = {
-  web: 'Web',
-  app: 'App',
-  api: 'API',
-  other: 'Other',
-}
+import { projectLinks } from '@/lib/projectLinks'
 
 type ProjectCardProps = {
   project: Project
@@ -23,11 +18,7 @@ export function ProjectCard({
   className,
   span,
 }: ProjectCardProps) {
-  const external = [
-    project.links.live && { label: 'Live site', href: project.links.live },
-    project.links.github && { label: 'Code', href: project.links.github },
-    project.links.docs && { label: 'Docs', href: project.links.docs },
-  ].filter((link): link is { label: string; href: string } => Boolean(link))
+  const external = projectLinks(project.links)
 
   const feature = size === 'feature'
 

@@ -8,10 +8,19 @@ const EXTERNAL_LINKS = [
   { label: 'Email', href: `mailto:${profile.email}` },
 ] as const
 
-export function ExternalLinks({ className }: { className?: string }) {
+type ExternalLink = { label: string; href: string }
+
+/** A bordered list of outbound links; defaults to Zack's profiles. */
+export function ExternalLinks({
+  links = EXTERNAL_LINKS,
+  className,
+}: {
+  links?: readonly ExternalLink[]
+  className?: string
+}) {
   return (
     <ul className={cn('flex flex-col', className)}>
-      {EXTERNAL_LINKS.map((link) => {
+      {links.map((link) => {
         const external = link.href.startsWith('http')
         return (
           <li

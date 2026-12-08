@@ -16,7 +16,8 @@ export function PageMeta({ title, description, path, noindex }: PageMetaProps) {
     <>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
+      {/* A noindex page shouldn't name itself the canonical URL. */}
+      {!noindex && <link rel="canonical" href={url} />}
       <meta property="og:type" content="website" />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

@@ -2,7 +2,7 @@ import { startTransition, ViewTransition } from 'react'
 import { useSearchParams } from 'react-router'
 import { PageMeta } from '@/components/PageMeta'
 import { ProjectCard } from '@/components/ProjectCard'
-import { projects } from '@/content/projects'
+import { listedProjects } from '@/content/projects'
 import { PROJECT_CATEGORIES, type ProjectCategory } from '@/content/categories'
 import { cn } from '@/lib/cn'
 
@@ -22,8 +22,8 @@ export default function Projects() {
   const [params, setParams] = useSearchParams()
   const category = parseCategory(params.get('category'))
   const visible = category
-    ? projects.filter((project) => project.category === category)
-    : projects
+    ? listedProjects.filter((project) => project.category === category)
+    : listedProjects
 
   const choose = (value: ProjectCategory | null) => {
     startTransition(() => {

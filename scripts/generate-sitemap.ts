@@ -1,6 +1,6 @@
 /**
- * Writes public/sitemap.xml from the project content at build time, so new
- * project slugs are never missing. /blog stays out until it has posts.
+ * Writes public/sitemap.xml from the listed projects at build time, so new
+ * project slugs are never missing and hidden ones never appear. /blog stays out until it has posts.
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -33,12 +33,13 @@ async function main() {
   // A variable path keeps the Node tsconfig from type-checking app sources;
   // tsx resolves it at runtime.
   const contentPath = '../src/content/projects.ts'
-  const { projects } = (await import(contentPath)) as {
-    projects: { slug: string }[]
+  const { listedProjects } = (await import(contentPath)) as {
+    listedProjects: { slug: string }[]
   }
   const out = fileURLToPath(new URL('../public/sitemap.xml', import.meta.url))
-  writeFileSync(out, buildSitemap(sitemapPaths(projects)))
-  console.log(`sitemap: wrote ${projects.length + 6} URLs`)
+  const paths = sitemapPaths(listedProjects)
+  writeFileSync(out, buildSitemap(paths))
+  console.log(`sitemap: wrote ${paths.length} URLs`)
 }
 
 const entry = process.argv[1]
