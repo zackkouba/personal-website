@@ -85,6 +85,14 @@ gcloud iam service-accounts create github-deploy --project $PROJECT_ID \
 gcloud projects add-iam-policy-binding $PROJECT_ID \
   --member "serviceAccount:github-deploy@$PROJECT_ID.iam.gserviceaccount.com" \
   --role roles/firebasehosting.admin
+# The Firebase CLI also reads the project and checks which APIs are enabled.
+gcloud services enable firebase.googleapis.com sts.googleapis.com \
+  iamcredentials.googleapis.com firebasehosting.googleapis.com --project $PROJECT_ID
+for ROLE in roles/firebase.viewer roles/serviceusage.serviceUsageConsumer; do
+  gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member "serviceAccount:github-deploy@$PROJECT_ID.iam.gserviceaccount.com" \
+    --role $ROLE
+done
 
 gcloud iam workload-identity-pools create github --project $PROJECT_ID \
   --location global --display-name "GitHub"
